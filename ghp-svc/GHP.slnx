@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="GHP.Domain/GHP.Domain.csproj" />
+  <Project Path="GHP.Functions/GHP.Functions.csproj" />
+  <Project Path="GHP.Persistence/GHP.Persistence.csproj" />
+</Solution>

@@ -1,0 +1,41 @@
+# ── .NET ──────────────────────────────────────────────
+bin/
+obj/
+*.user
+.vs/
+*.suo
+.idea/
+
+# EF Core SQLite dev databases
+*.db
+*.db-shm
+*.db-wal
+
+# Azure Functions local config (contains secrets / connection strings)
+local.settings.json
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Publish output
+publish/
+out/
+
+# ── Node / React ───────────────────────────────────────
+node_modules/
+dist/
+.cache/
+.parcel-cache/
+.vite/
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# ── OS ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
