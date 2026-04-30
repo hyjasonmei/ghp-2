@@ -45,10 +45,10 @@ ghp/
 │
 ├── ghp-svc/                         # .NET 10 — Clean Architecture
 │   ├── GHP.Domain/                  # Domain layer (no dependencies)
-│   │   ├── Entities/                # EF Core entity classes
+│   │   ├── Entities/                # Supplier, AppUser, Shipment, PackingLine, PackingSubLine, ExchangeRate
 │   │   ├── DTOs/                    # Shared request/response records
 │   │   ├── Interfaces/              # IRepository<T>, IBcService, etc.
-│   │   └── Constants/               # Enums, status codes, string consts
+│   │   └── Constants/               # Enums (SupplierRole, TransportMode, ShipmentStatus, ...) 
 │   │
 │   ├── GHP.Application/             # Application layer
 │   │   ├── Auth/
@@ -150,9 +150,13 @@ HTTP Request
 ### Admin
 | Method | Path | Description |
 |--------|------|-------------|
-| GET  | `/api/admin/users` | List all supplier accounts |
-| PUT  | `/api/admin/users/{id}/activate` | Activate supplier account |
-| PUT  | `/api/admin/users/{id}/deactivate` | Deactivate supplier account |
+| GET  | `/api/admin/suppliers` | List all suppliers (companies) with status + user count |
+| PUT  | `/api/admin/suppliers/{id}/approve` | Approve supplier (set BC vendor Code) |
+| PUT  | `/api/admin/suppliers/{id}/deactivate` | Deactivate supplier |
+| GET  | `/api/admin/users` | List all users (filterable by `?supplierId=`) |
+| PUT  | `/api/admin/users/{id}/activate` | Activate individual user |
+| PUT  | `/api/admin/users/{id}/deactivate` | Deactivate individual user |
+| PUT  | `/api/admin/users/{id}/role` | Change SupplierRole (Owner / Member) |
 
 ### Exchange Rate / 匯率
 | Method | Path | Description |
@@ -171,25 +175,48 @@ HTTP Request
 
 ## Data Models (Draft) / 資料模型草稿
 
+> Two-layer model: **Supplier (company)** owns shipments; **AppUser (individual)** owns credentials. One Supplier may have many AppUsers. See `database-design.md` for the full schema.
+
 ```csharp
-// User (ASP.NET Identity extended)
+// Supplier (company entity — BC vendor)
+Supplier
+{
+    int     Id
+    string? Code              // BC vendor code
+    string  CompanyName       // 公司名稱
+    string? TaxId             // 統一編號 (UNIQUE — registration de-dup)
+    string? Address
+    string? Phone
+    string? BankName
+    string? BankAccount
+    bool    IsApproved        // admin must approve company before its users can log in
+    DateTime RegisteredAt
+    ICollection<AppUser>  Users
+    ICollection<Shipment> Shipments
+}
+
+// AppUser (individual user, ASP.NET Identity extended)
 AppUser : IdentityUser
 {
-    string CompanyName     // 公司名稱
-    string ContactName     // 聯絡人
-    bool   IsApproved      // 管理員已開通
+    int?    SupplierId        // FK → Supplier (null only for admin users)
+    string  ContactName       // 聯絡人姓名
+    string? Phone             // 個人聯絡電話
+    SupplierRole SupplierRole // Owner | Member (within the supplier)
+    bool    IsApproved        // admin / Owner must activate
+    bool    IsAdmin           // system admin flag
     DateTime RegisteredAt
 }
 
-// Shipment (fields TBD by GrandHall)
+// Shipment (header only — see order-structure-plan.md for full structure)
 Shipment
 {
     int      Id
-    string   SupplierId    // FK → AppUser
-    string   Status        // Draft | Submitted | Confirmed
+    string   ShipmentNo       // auto-generated GH{YY}-{NNNN}
+    int      SupplierId       // FK → Supplier (the company)
+    string   CreatedBy        // FK → AppUser (who keyed it in)
+    ShipmentStatus Status     // Draft | Submitted | Confirmed | Posted
     DateTime CreatedAt
-    DateTime? SubmittedAt
-    // ... packing fields TBD
+    // ... see order-structure-plan.md for transport / address / mark fields
 }
 ```
 
@@ -198,12 +225,22 @@ Shipment
 ## Auth Flow / 驗證流程
 
 ```
-Supplier registers
-    → account created, IsApproved = false
-    → Admin sees pending account in admin panel
-    → Admin activates → IsApproved = true
-    → Supplier can now log in and submit forms
+First user from a new company registers
+    → User submits CompanyName + TaxId + personal info + password
+    → Backend looks up Supplier by TaxId
+        ├─ NOT FOUND → create new Supplier (IsApproved=false)
+        │              + create AppUser as Owner (IsApproved=false, SupplierId set)
+        │              → Admin must approve BOTH the Supplier and the Owner user
+        └─ FOUND     → create AppUser as Member (IsApproved=false, SupplierId=existing)
+                       → Admin (or the Supplier's Owner) approves the new user
+
+Login
+    → Validate credentials
+    → Reject if AppUser.IsApproved = false OR Supplier.IsApproved = false
+    → Issue JWT with { userId, supplierId, supplierRole, isAdmin }
 ```
+
+**Why two-layer:** Many companies have one user for shipping operations and another for finance. They share the same vendor record in BC, the same tax ID, and the same shipment list — but log in with separate credentials.
 
 ---
 

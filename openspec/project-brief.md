@@ -10,10 +10,21 @@ GHP 是一套讓廣鑫公司供應商線上填寫出貨包裝資訊的 Web 應�
 
 ## User Roles / 使用者角色
 
-| Role | Description |
-|------|-------------|
-| Supplier / 供應商 | Registers an account, fills in shipping/packing forms, prints shipping orders |
-| Admin / 管理員 | Activates supplier accounts, reviews submitted data, manages system |
+GHP uses a two-layer model: a **Supplier** is a company (the BC vendor entity) and may have **multiple users** under it (e.g. one for shipping, one for finance). Shipments belong to the Supplier, not to a single user.
+
+GHP 採兩層設計：**供應商（Supplier）** 是公司實體（對應 BC vendor），底下可有 **多位使用者**（例如出貨人員與會計各一位）。出貨單歸屬於供應商而非個別使用者。
+
+| Role | Scope | Description |
+|------|-------|-------------|
+| Supplier Owner / 供應商主帳號 | per-Supplier | First user registered for a company; can approve additional Members under the same Supplier |
+| Supplier Member / 供應商一般使用者 | per-Supplier | Additional users belonging to the same Supplier; share the company's shipment list |
+| Admin / 管理員 | system-wide | Approves new Suppliers (companies) and any user, manages BC vendor mapping, reviews submitted data |
+
+### Registration / 註冊流程
+1. New user registers with **CompanyName + TaxId** + personal contact + password
+2. System looks up Supplier by TaxId:
+   - **No match** → create new Supplier (pending) and make this user the Owner (pending). Admin approves both.
+   - **Match** → attach user as a Member of the existing Supplier (pending). Admin or that Supplier's Owner approves.
 
 ---
 
@@ -37,8 +48,10 @@ GHP 是一套讓廣鑫公司供應商線上填寫出貨包裝資訊的 Web 應�
   列印出貨單（格式待確認）
 
 ### 3. Admin Panel / 管理員後台
-- User management: activate / deactivate supplier accounts  
-  使用者管理：開通 / 停用供應商帳號
+- Supplier (company) management: approve / deactivate Suppliers, map BC vendor code  
+  供應商管理：審核 / 停用供應商公司、設定對應的 BC vendor code
+- User management: approve / deactivate individual users under each Supplier  
+  使用者管理：審核 / 停用各供應商底下的個別使用者
 - View all submissions  
   查看所有供應商提交的出貨資訊
 - Filter / search by supplier, date, status  
