@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Package, Copy } from 'lucide-react'
+import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -53,10 +53,10 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-[var(--ghp-navy-900)] text-[var(--ghp-gold-500)] mb-3">
-          <Package size={24} />
+        <div className="inline-flex items-center justify-center bg-[var(--ghp-navy-900)] rounded-lg px-5 py-3 mb-3">
+          <img src="/logo.png" alt="GrandHall" className="h-8 w-auto select-none" draggable={false} />
         </div>
-        <h1 className="text-xl font-semibold tracking-tight">GHP Supplier Portal</h1>
+        <h1 className="text-base font-semibold tracking-tight">Supplier Packing Portal</h1>
         <p className="text-xs text-[var(--ghp-text-muted)] mt-1">{L.login.zh} / {L.login.en}</p>
       </div>
 

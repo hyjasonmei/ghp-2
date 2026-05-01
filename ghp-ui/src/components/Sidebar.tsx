@@ -29,7 +29,11 @@ export function Sidebar() {
   return (
     <aside className={cn('bg-[var(--ghp-navy-900)] text-white flex flex-col transition-[width]', collapsed ? 'w-16' : 'w-60')}>
       <div className="h-14 flex items-center justify-between px-4 border-b border-white/10">
-        {!collapsed && <span className="font-semibold tracking-wide">GHP</span>}
+        {collapsed ? (
+          <span className="font-semibold tracking-wide text-[var(--ghp-gold-500)]">G</span>
+        ) : (
+          <img src="/logo.png" alt="GrandHall" className="h-7 w-auto select-none" draggable={false} />
+        )}
         <button
           onClick={() => setCollapsed((c) => !c)}
           className="text-white/70 hover:text-white"
