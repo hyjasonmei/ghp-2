@@ -61,3 +61,35 @@ export function calcLineDerived(line: LineCalcInput): LineCalcOutput {
     totalMeas: round2(line.subLines.reduce((a, s) => a + s.totalPalletMeas, 0)),
   }
 }
+
+export interface AssignCartonsSubLine {
+  id: string | number
+  sortOrder: number
+  cartonQty: number
+  cartonFrom?: number
+  cartonTo?: number
+}
+
+export interface AssignCartonsLine {
+  sortOrder: number
+  subLines: AssignCartonsSubLine[]
+}
+
+export function assignCartonNumbers<L extends AssignCartonsLine>(lines: L[]): L[] {
+  let cursor = 1
+  const sortedLines = [...lines].sort((a, b) => a.sortOrder - b.sortOrder)
+
+  return sortedLines.map((line) => {
+    const sortedSubs = [...line.subLines].sort((a, b) => a.sortOrder - b.sortOrder)
+    const newSubs = sortedSubs.map((s) => {
+      if (s.cartonQty <= 0) {
+        return { ...s, cartonFrom: 0, cartonTo: 0 }
+      }
+      const from = cursor
+      const to = cursor + s.cartonQty - 1
+      cursor = to + 1
+      return { ...s, cartonFrom: from, cartonTo: to }
+    })
+    return { ...line, subLines: newSubs }
+  }) as L[]
+}

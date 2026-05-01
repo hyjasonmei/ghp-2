@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { calcSubLineDerived } from '@/domain/calc'
 import { calcLineDerived } from '@/domain/calc'
+import { assignCartonNumbers } from '@/domain/calc'
 
 describe('calcSubLineDerived', () => {
   it('computes CartonTo, totals from cartonFrom + cartonQty + per-carton values', () => {
@@ -69,5 +70,48 @@ describe('calcLineDerived', () => {
     expect(out.totalNw).toBeNull()
     expect(out.totalGw).toBeNull()
     expect(out.totalMeas).toBeNull()
+  })
+})
+
+describe('assignCartonNumbers', () => {
+  it('numbers cartons sequentially across sub-lines in stable sort order', () => {
+    const lines = [
+      {
+        sortOrder: 0,
+        subLines: [
+          { id: 'a', sortOrder: 1, cartonQty: 36 },
+          { id: 'b', sortOrder: 0, cartonQty: 29 },
+        ],
+      },
+      {
+        sortOrder: 1,
+        subLines: [
+          { id: 'c', sortOrder: 0, cartonQty: 36 },
+          { id: 'd', sortOrder: 1, cartonQty: 26 },
+        ],
+      },
+    ]
+    const out = assignCartonNumbers(lines)
+
+    // Expected stable ordering: line0.b (1-29), line0.a (30-65), line1.c (66-101), line1.d (102-127)
+    expect(out[0].subLines.find((s) => s.id === 'b')).toMatchObject({ cartonFrom: 1, cartonTo: 29 })
+    expect(out[0].subLines.find((s) => s.id === 'a')).toMatchObject({ cartonFrom: 30, cartonTo: 65 })
+    expect(out[1].subLines.find((s) => s.id === 'c')).toMatchObject({ cartonFrom: 66, cartonTo: 101 })
+    expect(out[1].subLines.find((s) => s.id === 'd')).toMatchObject({ cartonFrom: 102, cartonTo: 127 })
+  })
+
+  it('skips zero-qty sub-lines without advancing the counter', () => {
+    const lines = [{
+      sortOrder: 0,
+      subLines: [
+        { id: 'a', sortOrder: 0, cartonQty: 10 },
+        { id: 'b', sortOrder: 1, cartonQty: 0 },
+        { id: 'c', sortOrder: 2, cartonQty: 5 },
+      ],
+    }]
+    const out = assignCartonNumbers(lines)
+    expect(out[0].subLines.find((s) => s.id === 'a')).toMatchObject({ cartonFrom: 1, cartonTo: 10 })
+    expect(out[0].subLines.find((s) => s.id === 'b')).toMatchObject({ cartonFrom: 0, cartonTo: 0 })
+    expect(out[0].subLines.find((s) => s.id === 'c')).toMatchObject({ cartonFrom: 11, cartonTo: 15 })
   })
 })
