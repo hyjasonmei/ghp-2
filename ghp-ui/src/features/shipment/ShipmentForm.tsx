@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useForm, FormProvider } from 'react-hook-form'
+import { useForm, FormProvider, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ChevronLeft, Printer } from 'lucide-react'
 import { toast } from 'sonner'
@@ -30,7 +30,7 @@ export function ShipmentForm() {
   const submitMut = useSubmitShipment()
 
   const form = useForm<ShipmentFormValues>({
-    resolver: zodResolver(shipmentFormSchema),
+    resolver: zodResolver(shipmentFormSchema) as Resolver<ShipmentFormValues>,
     mode: 'onBlur',
     defaultValues: undefined,
   })

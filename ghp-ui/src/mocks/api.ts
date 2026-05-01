@@ -98,7 +98,8 @@ export const mockApi = {
     })))
     const subById = new Map<string | number, { cartonFrom: number; cartonTo: number }>()
     numbered.forEach((line) => line.subLines.forEach((sl) => {
-      subById.set(sl.id, { cartonFrom: (sl as { cartonFrom: number }).cartonFrom, cartonTo: (sl as { cartonTo: number }).cartonTo })
+      const numbered = sl as unknown as { id: string | number; cartonFrom: number; cartonTo: number }
+      subById.set(numbered.id, { cartonFrom: numbered.cartonFrom, cartonTo: numbered.cartonTo })
     }))
     s.packingLines = s.packingLines.map((l) => ({
       ...l,
