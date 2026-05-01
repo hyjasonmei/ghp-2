@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
 import { ShipmentList } from '@/features/shipment/ShipmentList'
+import { ShipmentForm } from '@/features/shipment/ShipmentForm'
 
 const Placeholder = ({ name }: { name: string }) => (
   <div className="p-8">
@@ -19,7 +20,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/shipments" replace /> },
       { path: 'dashboard', element: <Placeholder name="Dashboard" /> },
       { path: 'shipments', element: <ShipmentList /> },
-      { path: 'shipments/:id', element: <Placeholder name="Shipment" /> },
+      { path: 'shipments/:id', element: <ShipmentForm /> },
       { path: 'profile', element: <Placeholder name="Profile" /> },
       { path: 'admin/suppliers', element: <Placeholder name="Admin Suppliers" /> },
       { path: 'admin/users', element: <Placeholder name="Admin Users" /> },
