@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px;
+  }
+  body {
+    background: var(--ghp-surface);
+    color: #111827;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
