@@ -1,8 +1,3 @@
-export enum SupplierRole {
-  Owner = 0,
-  Member = 1,
-}
-
 export enum TransportMode {
   AIR = 0,
   SEA = 1,

@@ -9,9 +9,8 @@ import { L, bi } from '@/i18n/labels'
 
 const DEMO_PASSWORD = 'demo'
 const DEMO_ACCOUNTS = [
-  { label: '供應商 / Supplier (Owner)', email: 'owner@amtrol.test',     id: 'user-owner-001' },
-  { label: '供應商 / Supplier (Member)', email: 'shipping@amtrol.test', id: 'user-member-001' },
-  { label: '管理員 / Admin',            email: 'admin@grandhall.test', id: 'admin-001' },
+  { label: '一般使用者 / User',  email: 'owner@amtrol.test',    id: 'user-owner-001' },
+  { label: '管理員 / Admin',     email: 'admin@grandhall.test', id: 'admin-001' },
 ]
 
 export function LoginPage() {

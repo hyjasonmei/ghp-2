@@ -5,7 +5,6 @@ import { Card } from '@/components/Card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { db } from '@/mocks/db'
-import { SupplierRole } from '@/domain/enums'
 import { L, bi } from '@/i18n/labels'
 import type { UserDto } from '@/services/types'
 
@@ -24,7 +23,6 @@ export function AdminUsersPage() {
         contactName: 'Maria Lopez',
         phone: '+886-3-1234567',
         supplierId: 999,
-        supplierRole: SupplierRole.Owner,
         isApproved: false,
         isAdmin: false,
       })
@@ -48,12 +46,6 @@ export function AdminUsersPage() {
     db.users = db.users.filter((x) => x.id !== u.id)
     force((n) => n + 1)
     toast.success(`${L.reject.zh} ${u.contactName}`)
-  }
-
-  const handleToggleRole = (u: UserDto) => {
-    u.supplierRole = u.supplierRole === SupplierRole.Owner ? SupplierRole.Member : SupplierRole.Owner
-    force((n) => n + 1)
-    toast.success(bi('saved'))
   }
 
   return (
@@ -95,21 +87,13 @@ export function AdminUsersPage() {
               const supplier = db.suppliers.find((s) => s.id === u.supplierId)
               return (
                 <tr key={u.id} className="border-b border-[var(--ghp-border)] last:border-0 hover:bg-[var(--ghp-row-hover)]">
-                  <td className="px-4 py-2.5 font-medium">
-                    {u.contactName}
-                    {u.isAdmin && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-[var(--ghp-navy-900)] text-white">ADMIN</span>}
-                  </td>
+                  <td className="px-4 py-2.5 font-medium">{u.contactName}</td>
                   <td className="px-4 py-2.5 tabular-nums text-[var(--ghp-text-muted)]">{u.email}</td>
                   <td className="px-4 py-2.5">{supplier?.companyName ?? '—'}</td>
                   <td className="px-4 py-2.5">
-                    <button
-                      onClick={() => !u.isAdmin && handleToggleRole(u)}
-                      disabled={u.isAdmin}
-                      className="text-xs px-2 py-0.5 rounded border border-[var(--ghp-border)] hover:bg-[var(--ghp-row-hover)] disabled:opacity-50"
-                      title={u.isAdmin ? '' : 'Click to toggle'}
-                    >
-                      {u.supplierRole === SupplierRole.Owner ? 'Owner' : 'Member'}
-                    </button>
+                    <span className="text-xs px-2 py-0.5 rounded border border-[var(--ghp-border)]">
+                      {u.isAdmin ? 'Admin' : 'User'}
+                    </span>
                   </td>
                   <td className="px-4 py-2.5">
                     <ApprovalBadge approved={u.isApproved} />

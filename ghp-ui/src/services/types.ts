@@ -3,7 +3,6 @@ import type {
   TransportMode,
   ShippingUom,
   PackingUom,
-  SupplierRole,
 } from '@/domain/enums'
 
 export interface SupplierDto {
@@ -25,7 +24,6 @@ export interface UserDto {
   contactName: string
   phone: string | null
   supplierId: number | null
-  supplierRole: SupplierRole
   isApproved: boolean
   isAdmin: boolean
 }

@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { Card, CardHeader, CardBody } from '@/components/Card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { SupplierRole } from '@/domain/enums'
 import { db } from '@/mocks/db'
 import { L, bi } from '@/i18n/labels'
 
@@ -56,7 +55,7 @@ export function ProfilePage() {
               <Input value={user?.email ?? ''} disabled />
             </Field>
             <Field label={bi('role')}>
-              <Input value={user?.supplierRole === SupplierRole.Owner ? 'Owner' : 'Member'} disabled />
+              <Input value={user?.isAdmin ? 'Admin' : 'User'} disabled />
             </Field>
             <Field label={bi('contactName')}>
               <Input value={contactName} onChange={(e) => setContactName(e.target.value)} />
