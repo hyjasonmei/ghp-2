@@ -108,22 +108,27 @@ Above + a section header `管理 / Admin` with:
 
 ## 5. Mock data layer
 
-### Architecture
-- TanStack Query everywhere; every `useQuery` calls a function in `src/mocks/api.ts`.
+### Architecture (services-first)
+**Components never touch mocks directly.** All data access goes through `src/services/`. Services export TanStack Query hooks (`useShipments`, `useCreateShipment`, …); each hook's `queryFn`/`mutationFn` currently delegates to mock handlers in `src/mocks/api.ts`. When the real backend lands, the function bodies inside `src/services/*` swap from mock calls to `axios`/`fetch` — components are untouched.
+
+- TanStack Query everywhere; every hook lives in `src/services/`.
 - `src/mocks/api.ts` operates on `src/mocks/db.ts` — a singleton in-memory store seeded from `src/mocks/fixtures/`.
-- Every handler simulates network with `await delay(200, 500)` (jittered).
+- Every mock handler simulates network with `await delay(200, 500)` (jittered).
 - Mutations write to the store and call `queryClient.invalidateQueries`.
-- All handlers are **typed** against the same DTOs that will be used against the real backend (defined in `src/api/types.ts`).
+- All handlers are **typed** against the same DTOs that will be used against the real backend (defined in `src/services/types.ts`).
 
 ### File layout
 ```
 src/
-  api/
+  services/
     types.ts          # Shared DTOs (ShipmentDto, PackingLineDto, ...)
-    queries.ts        # useShipments, useShipment, useBcOrders, ...
-    mutations.ts      # useCreateShipment, useUpdateShipment, useSubmit, ...
+    shipments.ts      # useShipments, useShipment, useCreateShipment, useUpdateShipment, useSubmitShipment
+    bcOrders.ts       # useBcOrders
+    auth.ts           # (later) useLogin, useRegister, useCurrentUser
+    profile.ts        # (later) useProfile, useUpdateProfile, useTeam
+    admin.ts          # (later) useSuppliers, useUsers, role + approval mutations
   mocks/
-    api.ts            # mock handlers (called by queries/mutations)
+    api.ts            # mock handlers (called by services)
     db.ts             # in-memory store + seed
     fixtures/
       suppliers.ts
@@ -132,6 +137,8 @@ src/
       bcOrders.ts     # 3 open BC orders
       exchangeRates.ts
 ```
+
+**Hard rule:** components import from `@/services/*` only. Importing from `@/mocks/*` in feature code is a layering violation; the only allowed importer of mocks is `src/services/*` itself.
 
 ### Seed data
 
@@ -149,7 +156,7 @@ The "GH26-0029" shipment seed mirrors the data from `refs/GH_Packing List.xlsx` 
 
 ### Swap to real backend
 When the real API arrives:
-1. Implement `axios` calls in `src/api/queries.ts` / `mutations.ts`.
+1. Replace mock-handler calls inside `src/services/*` with real `axios`/`fetch` calls. **The components never import mocks directly — they only import from `services/`** — so the swap is fully contained in this folder.
 2. Delete `src/mocks/`.
 3. Components do not change.
 
@@ -365,10 +372,13 @@ ghp-ui/
     main.tsx
     App.tsx                  # Router + QueryClient + providers
     routes.tsx               # Route definitions
-    api/
-      types.ts
-      queries.ts
-      mutations.ts
+    services/
+      types.ts                 # Shared DTOs
+      shipments.ts             # useShipments / useShipment / mutations
+      bcOrders.ts              # useBcOrders
+      auth.ts                  # (later iterations) useLogin / useRegister
+      profile.ts               # (later iterations) useProfile / useTeam
+      admin.ts                 # (later iterations) useSuppliers / useUsers
     mocks/
       api.ts
       db.ts

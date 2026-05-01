@@ -4,7 +4,7 @@
 
 **Goal:** Build a walkable Shipment workflow (list → BC picker → draft form → submit → print) in `ghp-ui/` against a mock data layer, matching `docs/superpowers/specs/2026-04-30-ghp-frontend-iteration-1-design.md`.
 
-**Architecture:** Vite SPA. Components consume data via TanStack Query hooks; the queryFn calls a typed in-memory mock store with simulated latency. Auto-calc is pure functions hooked into React Hook Form via `useWatch`. Print is a separate route mirroring `refs/GH_Packing List.xlsx`.
+**Architecture:** Vite SPA. Components consume data via TanStack Query hooks exported from `src/services/`. Each hook's queryFn/mutationFn currently delegates to a typed in-memory mock store with simulated latency; when the real backend lands, only `src/services/*` files swap their implementations to `axios`/`fetch` calls — components are untouched. **Hard rule: components import from `@/services/*` only; importing `@/mocks/*` in feature code is a layering violation.** Auto-calc is pure functions hooked into React Hook Form via `useWatch`. Print is a separate route mirroring `refs/GH_Packing List.xlsx`.
 
 **Tech Stack:** Vite, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, React Router v7, TanStack Query v5, React Hook Form, Zod, Vitest (calc only), sonner.
 
@@ -38,10 +38,10 @@ ghp-ui/
     ├── domain/
     │   ├── enums.ts                     # TransportMode, ShipmentStatus, ...
     │   └── calc.ts                      # Pure auto-calc functions
-    ├── api/
-    │   ├── types.ts                     # DTOs
-    │   ├── queries.ts                   # useShipments, useBcOrders, ...
-    │   └── mutations.ts                 # useCreateShipment, useUpdate, ...
+    ├── services/                        # The ONLY place components import data from
+    │   ├── types.ts                     # Shared DTOs
+    │   ├── shipments.ts                 # useShipments / useShipment / useCreateShipment / useUpdateShipment / useSubmitShipment
+    │   └── bcOrders.ts                  # useBcOrders
     ├── mocks/
     │   ├── api.ts                       # Handlers
     │   ├── db.ts                        # In-memory store + seed
@@ -506,12 +506,12 @@ cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(domain): add 
 
 ---
 
-### Task 8: Add API DTOs
+### Task 8: Add service-layer DTOs
 
 **Files:**
-- Create: `ghp-ui/src/api/types.ts`
+- Create: `ghp-ui/src/services/types.ts`
 
-- [ ] **Step 1: Create `src/api/types.ts`**
+- [ ] **Step 1: Create `src/services/types.ts`**
 
 ```ts
 import type {
@@ -654,7 +654,7 @@ Expected: no errors.
 - [ ] **Step 3: Commit**
 
 ```bash
-cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(api): add typed DTOs for shipments/packing/BC orders"
+cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(services): add typed DTOs for shipments/packing/BC orders"
 ```
 
 ---
@@ -1216,7 +1216,7 @@ cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(lib): add jit
 - [ ] **Step 1: Create `suppliers.ts`**
 
 ```ts
-import type { SupplierDto } from '@/api/types'
+import type { SupplierDto } from '@/services/types'
 
 export const supplierFixtures: SupplierDto[] = [
   {
@@ -1237,7 +1237,7 @@ export const supplierFixtures: SupplierDto[] = [
 
 ```ts
 import { SupplierRole } from '@/domain/enums'
-import type { UserDto } from '@/api/types'
+import type { UserDto } from '@/services/types'
 
 export const userFixtures: UserDto[] = [
   {
@@ -1317,7 +1317,7 @@ cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(mocks): suppl
 - [ ] **Step 1: Create `bcOrders.ts`**
 
 ```ts
-import type { BcOrderDto, AddressDto } from '@/api/types'
+import type { BcOrderDto, AddressDto } from '@/services/types'
 
 const amtrolShipTo: AddressDto = {
   company: 'AMTROL-ALFA',
@@ -1374,7 +1374,7 @@ export const bcOrderFixtures: BcOrderDto[] = [
 
 ```ts
 import { ShipmentStatus, TransportMode, ShippingUom, PackingUom } from '@/domain/enums'
-import type { ShipmentDto, AddressDto } from '@/api/types'
+import type { ShipmentDto, AddressDto } from '@/services/types'
 
 const shipTo: AddressDto = {
   company: 'AMTROL-ALFA',
@@ -1555,7 +1555,7 @@ import { userFixtures, currentUserId } from './fixtures/users'
 import { shipmentFixtures } from './fixtures/shipments'
 import { bcOrderFixtures } from './fixtures/bcOrders'
 import { exchangeRateFixtures } from './fixtures/exchangeRates'
-import type { ShipmentDto, BcOrderDto, SupplierDto, UserDto } from '@/api/types'
+import type { ShipmentDto, BcOrderDto, SupplierDto, UserDto } from '@/services/types'
 
 interface MockDb {
   suppliers: SupplierDto[]
@@ -1606,7 +1606,7 @@ cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(mocks): in-me
 ```ts
 import { db, nextShipmentNo } from './db'
 import { delay } from '@/lib/delay'
-import type { ShipmentDto, BcOrderDto, AddressDto } from '@/api/types'
+import type { ShipmentDto, BcOrderDto, AddressDto } from '@/services/types'
 import { ShipmentStatus, TransportMode } from '@/domain/enums'
 import { assignCartonNumbers } from '@/domain/calc'
 
@@ -1736,68 +1736,53 @@ cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(mocks): API h
 
 ---
 
-### Task 18: Add Query/Mutation hooks
+### Task 18: Add service-layer hooks (shipments + BC orders)
 
 **Files:**
-- Create: `ghp-ui/src/api/queries.ts`, `ghp-ui/src/api/mutations.ts`
+- Create: `ghp-ui/src/services/shipments.ts`, `ghp-ui/src/services/bcOrders.ts`
 
-- [ ] **Step 1: Create `queries.ts`**
+**Architecture rule:** services are the *only* boundary between components and the mock store. Components must `import` from `@/services/*`, never from `@/mocks/*`. When the real backend ships, only the function bodies inside these service files change.
+
+- [ ] **Step 1: Create `src/services/shipments.ts`** — all shipment queries + mutations co-located
 
 ```ts
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mockApi } from '@/mocks/api'
 import { db } from '@/mocks/db'
+import type { ShipmentDto } from './types'
 
-export const queryKeys = {
-  shipments: (supplierId: number) => ['shipments', supplierId] as const,
-  shipment: (id: number | string) => ['shipment', String(id)] as const,
-  bcOrders: () => ['bcOrders'] as const,
+export const shipmentKeys = {
+  all: (supplierId: number) => ['shipments', supplierId] as const,
+  one: (id: number | string) => ['shipment', String(id)] as const,
+}
+
+function currentSupplierId(): number {
+  return db.users.find((u) => u.id === db.currentUserId)?.supplierId ?? 1
 }
 
 export function useShipments() {
-  const supplierId = db.users.find((u) => u.id === db.currentUserId)?.supplierId ?? 1
+  const supplierId = currentSupplierId()
   return useQuery({
-    queryKey: queryKeys.shipments(supplierId),
+    queryKey: shipmentKeys.all(supplierId),
     queryFn: () => mockApi.listShipments(supplierId),
   })
 }
 
 export function useShipment(id: number | string | undefined) {
   return useQuery({
-    queryKey: queryKeys.shipment(id ?? ''),
+    queryKey: shipmentKeys.one(id ?? ''),
     queryFn: () => mockApi.getShipment(id!),
     enabled: id != null,
   })
 }
 
-export function useBcOrders(enabled = false) {
-  return useQuery({
-    queryKey: queryKeys.bcOrders(),
-    queryFn: () => mockApi.listBcOrders(),
-    enabled,
-    staleTime: 60_000,
-  })
-}
-```
-
-- [ ] **Step 2: Create `mutations.ts`**
-
-```ts
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { mockApi } from '@/mocks/api'
-import { queryKeys } from './queries'
-import { db } from '@/mocks/db'
-import type { ShipmentDto } from './types'
-
 export function useCreateShipment() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (bcSalesOrderNo: string) => {
-      const supplierId = db.users.find((u) => u.id === db.currentUserId)?.supplierId ?? 1
-      return mockApi.createShipment({ bcSalesOrderNo, supplierId })
-    },
+    mutationFn: (bcSalesOrderNo: string) =>
+      mockApi.createShipment({ bcSalesOrderNo, supplierId: currentSupplierId() }),
     onSuccess: (created) => {
-      qc.invalidateQueries({ queryKey: queryKeys.shipments(created.supplierId) })
+      qc.invalidateQueries({ queryKey: shipmentKeys.all(created.supplierId) })
     },
   })
 }
@@ -1808,8 +1793,8 @@ export function useUpdateShipment() {
     mutationFn: (args: { id: number | string; patch: Partial<ShipmentDto> }) =>
       mockApi.updateShipment(args.id, args.patch),
     onSuccess: (updated) => {
-      qc.invalidateQueries({ queryKey: queryKeys.shipment(updated.id) })
-      qc.invalidateQueries({ queryKey: queryKeys.shipments(updated.supplierId) })
+      qc.invalidateQueries({ queryKey: shipmentKeys.one(updated.id) })
+      qc.invalidateQueries({ queryKey: shipmentKeys.all(updated.supplierId) })
     },
   })
 }
@@ -1819,9 +1804,29 @@ export function useSubmitShipment() {
   return useMutation({
     mutationFn: (id: number | string) => mockApi.submitShipment(id),
     onSuccess: (updated) => {
-      qc.invalidateQueries({ queryKey: queryKeys.shipment(updated.id) })
-      qc.invalidateQueries({ queryKey: queryKeys.shipments(updated.supplierId) })
+      qc.invalidateQueries({ queryKey: shipmentKeys.one(updated.id) })
+      qc.invalidateQueries({ queryKey: shipmentKeys.all(updated.supplierId) })
     },
+  })
+}
+```
+
+- [ ] **Step 2: Create `src/services/bcOrders.ts`**
+
+```ts
+import { useQuery } from '@tanstack/react-query'
+import { mockApi } from '@/mocks/api'
+
+export const bcOrderKeys = {
+  all: () => ['bcOrders'] as const,
+}
+
+export function useBcOrders(enabled = false) {
+  return useQuery({
+    queryKey: bcOrderKeys.all(),
+    queryFn: () => mockApi.listBcOrders(),
+    enabled,
+    staleTime: 60_000,
   })
 }
 ```
@@ -1837,7 +1842,7 @@ Expected: no errors.
 - [ ] **Step 4: Commit**
 
 ```bash
-cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(api): TanStack Query hooks for shipments + BC orders"
+cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(services): TanStack Query hooks for shipments + BC orders"
 ```
 
 ---
@@ -2518,7 +2523,7 @@ import { Input } from '@/components/ui/input'
 import { StatusBadge } from '@/components/StatusBadge'
 import { EmptyState } from '@/components/EmptyState'
 import { Card } from '@/components/Card'
-import { useShipments } from '@/api/queries'
+import { useShipments } from '@/services/shipments'
 import { ShipmentStatus, ShipmentStatusLabel, TransportMode, TransportModeLabel } from '@/domain/enums'
 import { L, bi } from '@/i18n/labels'
 import { cn } from '@/lib/cn'
@@ -2676,8 +2681,8 @@ cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(shipment): Sh
 ```tsx
 import * as Dialog from '@radix-ui/react-dialog'
 import { useNavigate } from 'react-router-dom'
-import { useBcOrders } from '@/api/queries'
-import { useCreateShipment } from '@/api/mutations'
+import { useBcOrders } from '@/services/bcOrders'
+import { useCreateShipment } from '@/services/shipments'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/EmptyState'
 import { L, bi } from '@/i18n/labels'
@@ -2916,8 +2921,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/StatusBadge'
 import { StickyAnchorNav } from '@/components/StickyAnchorNav'
-import { useShipment } from '@/api/queries'
-import { useUpdateShipment, useSubmitShipment } from '@/api/mutations'
+import { useShipment, useUpdateShipment, useSubmitShipment } from '@/services/shipments'
 import { ShipmentStatus } from '@/domain/enums'
 import { shipmentFormSchema, type ShipmentFormValues } from './schema'
 import { L, bi } from '@/i18n/labels'
@@ -3791,9 +3795,9 @@ cd C:/data/grandhall/ghp && git add ghp-ui/ && git commit -m "feat(print): print
 ```tsx
 import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { useShipment } from '@/api/queries'
+import { useShipment } from '@/services/shipments'
 import { TransportMode } from '@/domain/enums'
-import type { ShipmentDto, PackingLineDto, PackingSubLineDto } from '@/api/types'
+import type { ShipmentDto, PackingLineDto, PackingSubLineDto } from '@/services/types'
 import './print.css'
 
 const SENDER = {
@@ -4038,7 +4042,7 @@ export function RegisterPage() {
 import { Link } from 'react-router-dom'
 import { Card, CardHeader, CardBody } from '@/components/Card'
 import { Button } from '@/components/ui/button'
-import { useShipments } from '@/api/queries'
+import { useShipments } from '@/services/shipments'
 import { ShipmentStatus } from '@/domain/enums'
 
 export function DashboardPage() {
