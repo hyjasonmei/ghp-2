@@ -1,0 +1,46 @@
+import { describe, it, expect } from 'vitest'
+import { calcSubLineDerived } from '@/domain/calc'
+
+describe('calcSubLineDerived', () => {
+  it('computes CartonTo, totals from cartonFrom + cartonQty + per-carton values', () => {
+    const out = calcSubLineDerived({
+      cartonFrom: 1,
+      cartonQty: 36,
+      nwPerCarton: 16.25,
+      gwPerCarton: 17.25,
+      measPerCarton: 1.38,
+    })
+
+    expect(out.cartonTo).toBe(36)
+    expect(out.totalPalletNw).toBeCloseTo(585, 2)
+    expect(out.totalPalletGw).toBeCloseTo(621, 2)
+    expect(out.totalPalletMeas).toBeCloseTo(49.68, 2)
+  })
+
+  it('handles cartonFrom > 1 correctly', () => {
+    const out = calcSubLineDerived({
+      cartonFrom: 37,
+      cartonQty: 29,
+      nwPerCarton: 16.25,
+      gwPerCarton: 17.25,
+      measPerCarton: 1.38,
+    })
+
+    expect(out.cartonTo).toBe(65)
+  })
+
+  it('returns zero totals when cartonQty is 0', () => {
+    const out = calcSubLineDerived({
+      cartonFrom: 1,
+      cartonQty: 0,
+      nwPerCarton: 10,
+      gwPerCarton: 11,
+      measPerCarton: 1,
+    })
+
+    expect(out.cartonTo).toBe(0)
+    expect(out.totalPalletNw).toBe(0)
+    expect(out.totalPalletGw).toBe(0)
+    expect(out.totalPalletMeas).toBe(0)
+  })
+})
