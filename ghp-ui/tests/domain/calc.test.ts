@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { calcSubLineDerived } from '@/domain/calc'
+import { calcLineDerived } from '@/domain/calc'
 
 describe('calcSubLineDerived', () => {
   it('computes CartonTo, totals from cartonFrom + cartonQty + per-carton values', () => {
@@ -42,5 +43,31 @@ describe('calcSubLineDerived', () => {
     expect(out.totalPalletNw).toBe(0)
     expect(out.totalPalletGw).toBe(0)
     expect(out.totalPalletMeas).toBe(0)
+  })
+})
+
+describe('calcLineDerived', () => {
+  it('folds sub-line totals into line totals and computes carton range', () => {
+    const out = calcLineDerived({
+      subLines: [
+        { cartonFrom: 1, cartonTo: 36, totalPalletNw: 585, totalPalletGw: 621, totalPalletMeas: 49.68 },
+        { cartonFrom: 37, cartonTo: 65, totalPalletNw: 471.25, totalPalletGw: 500.25, totalPalletMeas: 40.02 },
+      ],
+    })
+
+    expect(out.cartonFrom).toBe(1)
+    expect(out.cartonTo).toBe(65)
+    expect(out.totalNw).toBeCloseTo(1056.25, 2)
+    expect(out.totalGw).toBeCloseTo(1121.25, 2)
+    expect(out.totalMeas).toBeCloseTo(89.7, 2)
+  })
+
+  it('returns null totals when no sub-lines', () => {
+    const out = calcLineDerived({ subLines: [] })
+    expect(out.cartonFrom).toBeNull()
+    expect(out.cartonTo).toBeNull()
+    expect(out.totalNw).toBeNull()
+    expect(out.totalGw).toBeNull()
+    expect(out.totalMeas).toBeNull()
   })
 })
