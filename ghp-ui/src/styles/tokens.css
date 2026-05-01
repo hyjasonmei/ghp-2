@@ -1,0 +1,18 @@
+:root {
+  --ghp-navy-900: #1B2B3A;
+  --ghp-navy-950: #152333;
+  --ghp-gold-500: #C17F24;
+  --ghp-gold-600: #A66A1B;
+  --ghp-surface: #F3F4F6;
+  --ghp-card: #FFFFFF;
+  --ghp-border: #E5E7EB;
+  --ghp-text: #111827;
+  --ghp-text-muted: #6B7280;
+  --ghp-status-draft: #6B7280;
+  --ghp-status-submitted: #F59E0B;
+  --ghp-status-confirmed: #2563EB;
+  --ghp-status-posted: #16A34A;
+  --ghp-error: #EF4444;
+  --ghp-row-hover: #F9FAFB;
+  --ghp-calc-bg: #F9FAFB;
+}
