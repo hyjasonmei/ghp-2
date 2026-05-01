@@ -26,19 +26,17 @@ export function PalletSubTable({ lineIndex, readOnly }: Props) {
     name: `packingLines.${lineIndex}.subLines`,
   })
 
-  // Auto-calc derived fields whenever inputs change
+  // Auto-calc derived totals whenever inputs change (cartonFrom/cartonTo are user-entered)
   useEffect(() => {
     if (!subLines) return
     subLines.forEach((s, idx) => {
       const out = calcSubLineDerived({
-        cartonFrom: s.cartonFrom,
         cartonQty: s.cartonQty,
         nwPerCarton: s.nwPerCarton,
         gwPerCarton: s.gwPerCarton,
         measPerCarton: s.measPerCarton,
       })
       const path = `packingLines.${lineIndex}.subLines.${idx}` as const
-      if (s.cartonTo !== out.cartonTo)             setValue(`${path}.cartonTo`, out.cartonTo, { shouldDirty: false })
       if (s.totalPalletNw !== out.totalPalletNw)   setValue(`${path}.totalPalletNw`, out.totalPalletNw, { shouldDirty: false })
       if (s.totalPalletGw !== out.totalPalletGw)   setValue(`${path}.totalPalletGw`, out.totalPalletGw, { shouldDirty: false })
       if (s.totalPalletMeas !== out.totalPalletMeas) setValue(`${path}.totalPalletMeas`, out.totalPalletMeas, { shouldDirty: false })
@@ -98,7 +96,7 @@ export function PalletSubTable({ lineIndex, readOnly }: Props) {
               <tr key={f.id} className="border-t border-[var(--ghp-border)]">
                 <td className="px-2 py-1"><Input className="h-8" disabled={readOnly} {...register(`packingLines.${lineIndex}.subLines.${idx}.palletNo`)} /></td>
                 <td className="px-2 py-1"><NumInput disabled={readOnly} name={`packingLines.${lineIndex}.subLines.${idx}.cartonFrom`} /></td>
-                <td className="px-2 py-1"><CalcWatch name={`packingLines.${lineIndex}.subLines.${idx}.cartonTo`} /></td>
+                <td className="px-2 py-1"><NumInput disabled={readOnly} name={`packingLines.${lineIndex}.subLines.${idx}.cartonTo`} /></td>
                 <td className="px-2 py-1"><NumInput disabled={readOnly} name={`packingLines.${lineIndex}.subLines.${idx}.cartonQty`} /></td>
                 <td className="px-2 py-1"><NumInput disabled={readOnly} name={`packingLines.${lineIndex}.subLines.${idx}.itemQtyPerCarton`} /></td>
                 <td className="px-2 py-1"><NumInput disabled={readOnly} name={`packingLines.${lineIndex}.subLines.${idx}.nwPerCarton`} step="0.01" /></td>
