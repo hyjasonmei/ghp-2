@@ -17,13 +17,19 @@ interface MockDb {
   packingSubLineSeq: number
 }
 
+function initialCurrentUserId(): string {
+  const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('ghp-current-user') : null
+  if (stored && userFixtures.some((u) => u.id === stored)) return stored
+  return currentUserId
+}
+
 export const db: MockDb = {
   suppliers: structuredClone(supplierFixtures),
   users: structuredClone(userFixtures),
   shipments: structuredClone(shipmentFixtures),
   bcOrders: structuredClone(bcOrderFixtures),
   exchangeRates: structuredClone(exchangeRateFixtures),
-  currentUserId,
+  currentUserId: initialCurrentUserId(),
   shipmentSeq: 100,
   packingLineSeq: 1000,
   packingSubLineSeq: 10000,
