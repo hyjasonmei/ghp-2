@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
 import { ShipmentList } from '@/features/shipment/ShipmentList'
 import { ShipmentForm } from '@/features/shipment/ShipmentForm'
+import { PrintView } from '@/features/shipment/print/PrintView'
 
 const Placeholder = ({ name }: { name: string }) => (
   <div className="p-8">
@@ -27,6 +28,6 @@ export const router = createBrowserRouter([
     ],
   },
   // Print is intentionally outside AppShell (no chrome)
-  { path: '/shipments/:id/print', element: <Placeholder name="Print" /> },
+  { path: '/shipments/:id/print', element: <PrintView /> },
   { path: '*', element: <Placeholder name="Not Found" /> },
 ])
