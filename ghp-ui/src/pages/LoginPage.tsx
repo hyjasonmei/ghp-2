@@ -44,7 +44,7 @@ export function LoginPage() {
 
   const copyAccount = async (acct: typeof DEMO_ACCOUNTS[number]) => {
     try {
-      await navigator.clipboard.writeText(`${acct.email}\n${DEMO_PASSWORD}`)
+      await navigator.clipboard.writeText(acct.email)
       toast.success('已複製 / Copied')
     } catch {
       toast.error('複製失敗 / Copy failed')
@@ -100,8 +100,8 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => copyAccount(a)}
-                title="複製帳密 / Copy email + password"
-                aria-label="Copy account"
+                title="複製帳號 / Copy email"
+                aria-label="Copy email"
                 className="px-2 py-1.5 text-[var(--ghp-text-muted)] hover:text-[var(--ghp-gold-500)] hover:bg-[var(--ghp-row-hover)] rounded-r-md border-l border-[var(--ghp-border)]"
               >
                 <Copy size={13} />
