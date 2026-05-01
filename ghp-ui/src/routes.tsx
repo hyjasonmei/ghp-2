@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { AppShell } from '@/components/AppShell'
 
 const Placeholder = ({ name }: { name: string }) => (
   <div className="p-8">
@@ -8,15 +9,22 @@ const Placeholder = ({ name }: { name: string }) => (
 )
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/shipments" replace /> },
   { path: '/login', element: <Placeholder name="Login" /> },
   { path: '/register', element: <Placeholder name="Register" /> },
-  { path: '/dashboard', element: <Placeholder name="Dashboard" /> },
-  { path: '/shipments', element: <Placeholder name="Shipments" /> },
-  { path: '/shipments/:id', element: <Placeholder name="Shipment" /> },
+  {
+    path: '/',
+    element: <AppShell />,
+    children: [
+      { index: true, element: <Navigate to="/shipments" replace /> },
+      { path: 'dashboard', element: <Placeholder name="Dashboard" /> },
+      { path: 'shipments', element: <Placeholder name="Shipments" /> },
+      { path: 'shipments/:id', element: <Placeholder name="Shipment" /> },
+      { path: 'profile', element: <Placeholder name="Profile" /> },
+      { path: 'admin/suppliers', element: <Placeholder name="Admin Suppliers" /> },
+      { path: 'admin/users', element: <Placeholder name="Admin Users" /> },
+    ],
+  },
+  // Print is intentionally outside AppShell (no chrome)
   { path: '/shipments/:id/print', element: <Placeholder name="Print" /> },
-  { path: '/profile', element: <Placeholder name="Profile" /> },
-  { path: '/admin/suppliers', element: <Placeholder name="Admin Suppliers" /> },
-  { path: '/admin/users', element: <Placeholder name="Admin Users" /> },
   { path: '*', element: <Placeholder name="Not Found" /> },
 ])
