@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Package } from 'lucide-react'
+import { Package, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -42,6 +42,15 @@ export function LoginPage() {
     setPassword(DEMO_PASSWORD)
   }
 
+  const copyAccount = async (acct: typeof DEMO_ACCOUNTS[number]) => {
+    try {
+      await navigator.clipboard.writeText(`${acct.email}\n${DEMO_PASSWORD}`)
+      toast.success('已複製 / Copied')
+    } catch {
+      toast.error('複製失敗 / Copy failed')
+    }
+  }
+
   return (
     <AuthLayout>
       <div className="text-center mb-6">
@@ -75,15 +84,29 @@ export function LoginPage() {
         </div>
         <div className="space-y-1">
           {DEMO_ACCOUNTS.map((a) => (
-            <button
+            <div
               key={a.id}
-              type="button"
-              onClick={() => fillDemo(a)}
-              className="w-full flex items-center justify-between gap-3 px-3 py-1.5 rounded-md text-xs text-left bg-[var(--ghp-surface)] hover:bg-[var(--ghp-row-hover)] border border-[var(--ghp-border)] transition-colors"
+              className="flex items-center gap-1 rounded-md bg-[var(--ghp-surface)] border border-[var(--ghp-border)] hover:border-[var(--ghp-gold-500)] transition-colors"
             >
-              <span className="font-medium text-[var(--ghp-text)] truncate">{a.label}</span>
-              <span className="tabular-nums text-[var(--ghp-text-muted)] truncate">{a.email}</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => fillDemo(a)}
+                title="點擊填入 / Click to fill"
+                className="flex-1 flex items-center justify-between gap-3 px-3 py-1.5 text-xs text-left rounded-l-md hover:bg-[var(--ghp-row-hover)]"
+              >
+                <span className="font-medium text-[var(--ghp-text)] truncate">{a.label}</span>
+                <span className="tabular-nums text-[var(--ghp-text-muted)] truncate">{a.email}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => copyAccount(a)}
+                title="複製帳密 / Copy email + password"
+                aria-label="Copy account"
+                className="px-2 py-1.5 text-[var(--ghp-text-muted)] hover:text-[var(--ghp-gold-500)] hover:bg-[var(--ghp-row-hover)] rounded-r-md border-l border-[var(--ghp-border)]"
+              >
+                <Copy size={13} />
+              </button>
+            </div>
           ))}
         </div>
         <div className="text-[11px] text-[var(--ghp-text-muted)] mt-2 text-center">
