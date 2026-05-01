@@ -112,6 +112,58 @@ export const L = {
   draftSaved:       { zh: '草稿已儲存',     en: 'Draft saved' },
   submitted:        { zh: '已提交',         en: 'Submitted' },
   comingSoon:       { zh: '即將推出',       en: 'Coming soon' },
+
+  // Auth
+  login:            { zh: '登入',           en: 'Sign in' },
+  logout:           { zh: '登出',           en: 'Log out' },
+  register:         { zh: '註冊',           en: 'Register' },
+  email:            { zh: '電子郵件',       en: 'Email' },
+  password:         { zh: '密碼',           en: 'Password' },
+  confirmPassword:  { zh: '確認密碼',       en: 'Confirm Password' },
+  forgotPassword:   { zh: '忘記密碼？',     en: 'Forgot password?' },
+  resetPassword:    { zh: '重設密碼',       en: 'Reset Password' },
+  noAccount:        { zh: '還沒有帳號？',   en: "Don't have an account?" },
+  haveAccount:      { zh: '已經有帳號？',   en: 'Already have an account?' },
+  signInHere:       { zh: '登入',           en: 'Sign in here' },
+  registerHere:     { zh: '立即註冊',       en: 'Register here' },
+  contactName:      { zh: '聯絡人姓名',     en: 'Contact Name' },
+  supplierCode:     { zh: '供應商代碼',     en: 'Supplier Code' },
+  sendResetLink:    { zh: '寄送重設連結',   en: 'Send Reset Link' },
+  newPassword:      { zh: '新密碼',         en: 'New Password' },
+
+  // Profile
+  userInfo:         { zh: '個人資料',       en: 'User Info' },
+  supplierInfo:     { zh: '供應商資料',     en: 'Supplier Info' },
+  changePassword:   { zh: '變更密碼',       en: 'Change Password' },
+  currentPassword:  { zh: '目前密碼',       en: 'Current Password' },
+  save:             { zh: '儲存',           en: 'Save' },
+  role:             { zh: '角色',           en: 'Role' },
+
+  // Dashboard
+  totalShipments:   { zh: '出貨單總數',     en: 'Total Shipments' },
+  draftCount:       { zh: '草稿',           en: 'Draft' },
+  submittedCount:   { zh: '已提交',         en: 'Submitted' },
+  confirmedCount:   { zh: '已確認',         en: 'Confirmed' },
+  postedCount:      { zh: '已過帳',         en: 'Posted' },
+  recentShipments:  { zh: '近期出貨單',     en: 'Recent Shipments' },
+
+  // Admin
+  approve:          { zh: '通過',           en: 'Approve' },
+  reject:           { zh: '拒絕',           en: 'Reject' },
+  approved:         { zh: '已審核',         en: 'Approved' },
+  pending:          { zh: '待審核',         en: 'Pending' },
+  edit:             { zh: '編輯',           en: 'Edit' },
+  taxId:            { zh: '統編',           en: 'Tax ID' },
+  bankName:         { zh: '銀行',           en: 'Bank' },
+  bankAccount:      { zh: '帳號',           en: 'Account' },
+
+  // Toast / status
+  loginSuccess:     { zh: '登入成功',         en: 'Signed in' },
+  registerSent:     { zh: '申請已送出，待管理員審核', en: 'Registration submitted for review' },
+  resetSent:        { zh: '重設連結已寄出',   en: 'Reset link sent' },
+  passwordReset:    { zh: '密碼已重設',       en: 'Password has been reset' },
+  passwordChanged:  { zh: '密碼已變更',       en: 'Password changed' },
+  saved:            { zh: '已儲存',           en: 'Saved' },
 } as const satisfies Record<string, BiLabel>
 
 export type LabelKey = keyof typeof L

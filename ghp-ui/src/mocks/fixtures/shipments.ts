@@ -32,7 +32,6 @@ export const shipmentFixtures: ShipmentDto[] = [
     markContent: 'AMTROL-ALFA\nPO# 176463\nC/NO. 1-127\nMADE IN TAIWAN\nR.O.C.',
     buyerPoNo: '176463', madeIn: 'TAIWAN, R.O.C.',
     status: ShipmentStatus.Posted, bcSynced: true, bcSyncedAt: '2026-01-26T10:00:00Z', bcSyncError: null,
-    remarks: null,
     createdAt: '2026-01-25T08:00:00Z', updatedAt: '2026-01-26T10:00:00Z', createdBy: 'user-owner-001',
     packingLines: [{
       id: 1, shipmentId: 1, sortOrder: 0,
@@ -65,7 +64,7 @@ export const shipmentFixtures: ShipmentDto[] = [
     markContent: 'AMTROL-ALFA\nPO# 177200\nMADE IN TAIWAN',
     buyerPoNo: '177200', madeIn: 'TAIWAN, R.O.C.',
     status: ShipmentStatus.Confirmed, bcSynced: false, bcSyncedAt: null, bcSyncError: null,
-    remarks: null, createdAt: '2026-02-10T08:00:00Z', updatedAt: '2026-02-16T08:00:00Z', createdBy: 'user-owner-001',
+    createdAt: '2026-02-10T08:00:00Z', updatedAt: '2026-02-16T08:00:00Z', createdBy: 'user-owner-001',
     packingLines: [],
   },
 
@@ -82,7 +81,7 @@ export const shipmentFixtures: ShipmentDto[] = [
     markContent: 'AMTROL-ALFA\nPO# 177500',
     buyerPoNo: '177500', madeIn: 'TAIWAN, R.O.C.',
     status: ShipmentStatus.Submitted, bcSynced: false, bcSyncedAt: null, bcSyncError: null,
-    remarks: null, createdAt: '2026-03-30T08:00:00Z', updatedAt: '2026-04-01T08:00:00Z', createdBy: 'user-member-001',
+    createdAt: '2026-03-30T08:00:00Z', updatedAt: '2026-04-01T08:00:00Z', createdBy: 'user-member-001',
     packingLines: [],
   },
 
@@ -99,7 +98,7 @@ export const shipmentFixtures: ShipmentDto[] = [
     markContent: 'AMTROL-ALFA\nPO# 178201',
     buyerPoNo: '178201', madeIn: 'TAIWAN, R.O.C.',
     status: ShipmentStatus.Draft, bcSynced: false, bcSyncedAt: null, bcSyncError: null,
-    remarks: null, createdAt: '2026-04-27T08:00:00Z', updatedAt: '2026-04-28T08:00:00Z', createdBy: 'user-owner-001',
+    createdAt: '2026-04-27T08:00:00Z', updatedAt: '2026-04-28T08:00:00Z', createdBy: 'user-owner-001',
     packingLines: [{
       id: 10, shipmentId: 4, sortOrder: 0,
       bcOrderLineNo: '10000', itemNo: 'CC.VALCOM.00231',
@@ -127,7 +126,7 @@ export const shipmentFixtures: ShipmentDto[] = [
     shipTo, billTo,
     markContent: null, buyerPoNo: null, madeIn: null,
     status: ShipmentStatus.Draft, bcSynced: false, bcSyncedAt: null, bcSyncError: null,
-    remarks: null, createdAt: '2026-04-30T08:00:00Z', updatedAt: '2026-04-30T08:00:00Z', createdBy: 'user-member-001',
+    createdAt: '2026-04-30T08:00:00Z', updatedAt: '2026-04-30T08:00:00Z', createdBy: 'user-member-001',
     packingLines: [],
   },
 
@@ -145,7 +144,7 @@ export const shipmentFixtures: ShipmentDto[] = [
     buyerPoNo: '176010', madeIn: 'TAIWAN, R.O.C.',
     status: ShipmentStatus.Posted, bcSynced: false, bcSyncedAt: null,
     bcSyncError: 'BC API timeout (mocked)',
-    remarks: null, createdAt: '2026-01-09T08:00:00Z', updatedAt: '2026-01-10T08:00:00Z', createdBy: 'user-owner-001',
+    createdAt: '2026-01-09T08:00:00Z', updatedAt: '2026-01-10T08:00:00Z', createdBy: 'user-owner-001',
     packingLines: [],
   },
 ]

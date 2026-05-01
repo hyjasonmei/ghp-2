@@ -46,7 +46,6 @@ export const mockApi = {
       madeIn: bcOrder.madeIn,
       status: ShipmentStatus.Draft,
       bcSynced: false, bcSyncedAt: null, bcSyncError: null,
-      remarks: null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       createdBy: db.currentUserId,

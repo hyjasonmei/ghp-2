@@ -103,7 +103,6 @@ export interface ShipmentDto {
   bcSynced: boolean
   bcSyncedAt: string | null
   bcSyncError: string | null
-  remarks: string | null
   createdAt: string
   updatedAt: string
   createdBy: string
